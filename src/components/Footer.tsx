@@ -2,13 +2,19 @@
 
 import { useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
-import MagneticButton from "./MagneticButton";
+import { motion, useReducedMotion } from "framer-motion";
 
 export default function Footer() {
+  const [showTop, setShowTop] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [currentYear, setCurrentYear] = useState(2024);
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
+    const updateVisibility = () => setShowTop(window.scrollY > 64);
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    return () => window.removeEventListener("scroll", updateVisibility);
   }, []);
 
   return (
@@ -66,11 +72,18 @@ export default function Footer() {
               Connect
             </h4>
             <ul className="space-y-2.5">
-              {["YouTube", "Vimeo", "Instagram", "LinkedIn", "Twitter / X"].map(
-                (name) => (
+              {[
+                { name: "YouTube", href: "https://www.youtube.com/@furqanmirzaa" },
+                { name: "Instagram", href: "https://www.instagram.com/furqanmirzaa_/" },
+                { name: "LinkedIn", href: "https://www.linkedin.com/in/muhammadfurqan-js/" },
+                { name: "Twitter / X", href: "https://x.com/furqanmirzaa" },
+              ].map(
+                ({ name, href }) => (
                   <li key={name}>
                     <a
-                      href="#"
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-muted hover:text-foreground text-sm transition-colors inline-flex items-center gap-2 group"
                     >
                       <span className="w-0 group-hover:w-3 h-px bg-accent transition-all duration-300" />
@@ -88,20 +101,26 @@ export default function Footer() {
           <p className="text-muted text-xs font-mono">
             © {currentYear} FurqanCuts — All rights reserved
           </p>
-          <MagneticButton
-            strength={0.3}
-            className="flex items-center gap-2 text-muted hover:text-accent text-xs font-mono transition-colors group"
-            onClick={() =>
-              window.scrollTo({ top: 0, behavior: "smooth" })
-            }
-          >
-            <span>BACK TO TOP</span>
-            <div className="w-8 h-8 rounded-full border border-border group-hover:border-accent/40 flex items-center justify-center group-hover:bg-accent/10 transition-all">
-              <ArrowUp className="w-3.5 h-3.5 group-hover:-translate-y-0.5 transition-transform" />
-            </div>
-          </MagneticButton>
         </div>
       </div>
+      {showTop && (
+        <motion.button
+          type="button"
+          aria-label="Back to top"
+          initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.22 }}
+          onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" })}
+          className="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] sm:right-8 sm:bottom-8 z-40 grid size-12 place-items-center rounded-full bg-accent text-background shadow-[0_4px_24px_rgba(185,205,60,0.22)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          <motion.span
+            animate={reduceMotion ? { y: 0 } : { y: [0, -3, 0] }}
+            transition={{ duration: 1.2, ease: "easeInOut", repeat: Infinity, repeatDelay: 1.6 }}
+          >
+            <ArrowUp aria-hidden="true" className="size-6" />
+          </motion.span>
+        </motion.button>
+      )}
     </footer>
   );
 }

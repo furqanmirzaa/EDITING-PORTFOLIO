@@ -2,8 +2,25 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { projects, categories } from "@/lib/data";
 import ProjectCard from "./ProjectCard";
+
+const categories = ["All", "SaaS Animation", "Motion Graphics", "Storytelling"] as const;
+
+export interface FeaturedProject {
+  id: string;
+  category: Exclude<(typeof categories)[number], "All">;
+  title: string;
+}
+
+const projects: FeaturedProject[] = [
+  { id: "S1unxRx2jJc", category: "Motion Graphics", title: "Motion Graphics 01" },
+  { id: "d5nhR5kO7VQ", category: "Motion Graphics", title: "Motion Graphics 02" },
+  { id: "IXfRxPlkehU", category: "Motion Graphics", title: "Motion Graphics 03" },
+  { id: "eGFSOkq3hII", category: "SaaS Animation", title: "SaaS Animation 01" },
+  { id: "onfSg87omME", category: "Motion Graphics", title: "Motion Graphics 04" },
+  { id: "fWGZmXFbLf0", category: "SaaS Animation", title: "SaaS Animation 02" },
+  { id: "CjR-jAxopf8", category: "Motion Graphics", title: "Motion Graphics 05" },
+];
 
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -39,8 +56,7 @@ export default function Portfolio() {
               </h2>
             </div>
             <p className="text-muted max-w-sm text-sm leading-relaxed">
-              A curated selection of projects spanning narrative films,
-              commercial campaigns, music videos, and digital content.
+              Explore my work in SaaS animation, motion graphics, and storytelling.
             </p>
           </div>
         </motion.div>
