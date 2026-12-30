@@ -72,7 +72,7 @@ export default function CustomCursor() {
   if (isTouchDevice) return null;
 
   return (
-    <div className="contents [body:has(.project-card:hover):not(:has(.project-card_a:hover))_&]:invisible">
+    <div className="contents [body:has(.project-card_iframe:hover)_&]:invisible">
       {/* Dot */}
       <motion.div
         className="fixed top-0 left-0 w-2 h-2 bg-accent rounded-full pointer-events-none z-[9999] mix-blend-difference"

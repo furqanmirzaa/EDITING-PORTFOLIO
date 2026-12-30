@@ -10,15 +10,16 @@ export interface FeaturedProject {
   id: string;
   category: Exclude<(typeof categories)[number], "All">;
   title: string;
+  landscape?: boolean;
 }
 
 const projects: FeaturedProject[] = [
   { id: "S1unxRx2jJc", category: "Motion Graphics", title: "Motion Graphics 01" },
   { id: "d5nhR5kO7VQ", category: "Motion Graphics", title: "Motion Graphics 02" },
   { id: "IXfRxPlkehU", category: "Motion Graphics", title: "Motion Graphics 03" },
-  { id: "eGFSOkq3hII", category: "SaaS Animation", title: "SaaS Animation 01" },
+  { id: "eGFSOkq3hII", landscape: true, category: "SaaS Animation", title: "SaaS Animation 01" },
   { id: "onfSg87omME", category: "Motion Graphics", title: "Motion Graphics 04" },
-  { id: "fWGZmXFbLf0", category: "SaaS Animation", title: "SaaS Animation 02" },
+  { id: "fWGZmXFbLf0", landscape: true, category: "SaaS Animation", title: "SaaS Animation 02" },
   { id: "CjR-jAxopf8", category: "Motion Graphics", title: "Motion Graphics 05" },
 ];
 
@@ -47,7 +48,7 @@ export default function Portfolio() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <span className="text-accent text-xs font-mono font-medium tracking-[0.3em] uppercase">
-                // Selected Work
+                {"// Selected Work"}
               </span>
               <h2 className="text-4xl md:text-6xl font-bold mt-3 tracking-tight">
                 Featured
