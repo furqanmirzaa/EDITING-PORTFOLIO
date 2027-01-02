@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { showreelProject } from "./showreelProject";
 import ProjectCard from "./ProjectCard";
 
 const categories = ["All", "SaaS Animation", "Motion Graphics", "Storytelling"] as const;
@@ -16,11 +17,12 @@ export interface FeaturedProject {
 const projects: FeaturedProject[] = [
   { id: "S1unxRx2jJc", category: "Motion Graphics", title: "Motion Graphics 01" },
   { id: "d5nhR5kO7VQ", category: "Motion Graphics", title: "Motion Graphics 02" },
-  { id: "IXfRxPlkehU", category: "Motion Graphics", title: "Motion Graphics 03" },
   { id: "eGFSOkq3hII", landscape: true, category: "SaaS Animation", title: "SaaS Animation 01" },
+  showreelProject,
+  { id: "IXfRxPlkehU", category: "Motion Graphics", title: "Motion Graphics 03" },
   { id: "onfSg87omME", category: "Motion Graphics", title: "Motion Graphics 04" },
-  { id: "fWGZmXFbLf0", landscape: true, category: "SaaS Animation", title: "SaaS Animation 02" },
   { id: "CjR-jAxopf8", category: "Motion Graphics", title: "Motion Graphics 05" },
+  { id: "CRbkf7d6VSs", category: "Motion Graphics", title: "Motion Graphics 06" },
 ];
 
 export default function Portfolio() {
@@ -57,7 +59,7 @@ export default function Portfolio() {
               </h2>
             </div>
             <p className="text-muted max-w-sm text-sm leading-relaxed">
-              Explore my work in SaaS animation, motion graphics, and storytelling.
+              Explore my work in SaaS animation and motion graphics.
             </p>
           </div>
         </motion.div>
@@ -98,7 +100,11 @@ export default function Portfolio() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.4 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className={`grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:gap-y-12 ${
+              activeCategory === "SaaS Animation"
+                ? "md:[&>.landscape]:col-span-1"
+                : "lg:grid-cols-5 lg:gap-x-[1.55%] lg:[&>.landscape]:col-span-3"
+            }`}
           >
             {filteredProjects.map((project, index) => (
               <ProjectCard key={project.id} project={project} index={index} />

@@ -239,10 +239,6 @@ a, button, input, textarea, select { cursor: none; }
   mix-blend-mode: overlay;
 }
 
-.showreel-vignette {
-  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
-}
-
 .showreel-scanlines {
   background: repeating-linear-gradient(
     0deg,

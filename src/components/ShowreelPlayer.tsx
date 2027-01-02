@@ -1,28 +1,23 @@
 "use client";
 
+import { useProjectPlayer } from "./useProjectPlayer";
+import { showreelProject } from "./showreelProject";
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   motion,
-  AnimatePresence,
   useMotionValue,
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Play, X, Volume2, VolumeX } from "lucide-react";
+import { Play } from "lucide-react";
 
 // ── Showreel configuration ──────────────────────────────────────
 // Replace with your actual showreel video URL
 const SHOWREEL_VIDEO_URL = "/videos/showreel.mp4";
 const SHOWREEL_POSTER = "/images/showreel-poster.jpg";
-// For YouTube/Vimeo embeds, uncomment one of these:
-// const SHOWREEL_EMBED_URL = "https://www.youtube.com/embed/YOUR_VIDEO_ID?autoplay=1&rel=0&modestbranding=1";
-// const SHOWREEL_EMBED_URL = "https://player.vimeo.com/video/YOUR_VIDEO_ID?autoplay=1&title=0&byline=0";
 
 export default function ShowreelPlayer() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
-  const previewVideoRef = useRef<HTMLVideoElement>(null);
-  const modalVideoRef = useRef<HTMLVideoElement>(null);
+  const { preview: previewVideoRef, openPlayer, player } = useProjectPlayer(showreelProject);
 
   // ── Magnetic play button ──────────────────────────────────────
   const btnRef = useRef<HTMLDivElement>(null);
@@ -98,32 +93,7 @@ export default function ShowreelPlayer() {
     if (!video) return;
     // Browsers require muted for autoplay — already set
     video.play().catch(() => {});
-  }, []);
-
-  // ── Escape key to close modal ─────────────────────────────────
-  useEffect(() => {
-    if (!isModalOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsModalOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [isModalOpen]);
-
-  // ── Pause preview when modal is open ──────────────────────────
-  useEffect(() => {
-    const video = previewVideoRef.current;
-    if (!video) return;
-    if (isModalOpen) {
-      video.pause();
-    } else {
-      video.play().catch(() => {});
-    }
-  }, [isModalOpen]);
+  }, [previewVideoRef]);
 
   return (
     <>
@@ -156,12 +126,15 @@ export default function ShowreelPlayer() {
         {/* Video Container */}
         <div
           className="showreel-container relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0a0a0a] transition-all duration-700 hover:border-accent/40"
-          onClick={() => setIsModalOpen(true)}
+          onClick={openPlayer}
           role="button"
           tabIndex={0}
-          aria-label="Play showreel fullscreen"
+          aria-label="Play showreel"
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") setIsModalOpen(true);
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openPlayer();
+            }
           }}
         >
           {/* 16:9 aspect ratio — fits naturally in the viewport */}
@@ -194,9 +167,6 @@ export default function ShowreelPlayer() {
             {/* Film grain overlay */}
             <div className="absolute inset-0 showreel-grain pointer-events-none" />
 
-            {/* Subtle vignette */}
-            <div className="absolute inset-0 showreel-vignette pointer-events-none" />
-
             {/* Hover glow border */}
             <div className="absolute inset-0 rounded-2xl transition-all duration-700 opacity-0 group-hover:opacity-100 pointer-events-none ring-1 ring-inset ring-accent/20 shadow-[inset_0_0_60px_rgba(180,196,65,0.04)]" />
 
@@ -214,7 +184,7 @@ export default function ShowreelPlayer() {
                 <motion.button
                   className="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full bg-accent/90 text-background backdrop-blur-sm transition-all duration-500 group-hover:bg-accent group-hover:shadow-[0_0_60px_rgba(180,196,65,0.4)]"
                   whileTap={{ scale: 0.95 }}
-                  aria-label="Play showreel fullscreen"
+                  aria-label="Play showreel"
                 >
                   <Play
                     className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 ml-0.5"
@@ -268,121 +238,12 @@ export default function ShowreelPlayer() {
         <div className="flex items-center gap-3 mt-3 sm:mt-4">
           <div className="w-6 sm:w-8 h-px bg-accent/60" />
           <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] text-accent/70">
-            Showreel 2024
+            Showreel 2027
           </span>
         </div>
       </motion.div>
 
-      {/* ── Fullscreen Modal ──────────────────────────────────── */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 backdrop-blur-xl"
-            onClick={() => setIsModalOpen(false)}
-          >
-            {/* Close button */}
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ delay: 0.2 }}
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/10 bg-white/5 text-white/80 hover:text-white hover:border-white/20 transition-all text-xs sm:text-sm"
-              aria-label="Close showreel"
-            >
-              <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">ESC</span>
-            </motion.button>
-
-            {/* Mute toggle */}
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ delay: 0.25 }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsMuted((m) => !m);
-                if (modalVideoRef.current) {
-                  modalVideoRef.current.muted = !isMuted;
-                }
-              }}
-              className="absolute top-4 right-20 sm:top-6 sm:right-28 z-10 flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/10 bg-white/5 text-white/80 hover:text-white hover:border-white/20 transition-all text-xs sm:text-sm"
-              aria-label={isMuted ? "Unmute" : "Mute"}
-            >
-              {isMuted ? (
-                <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              ) : (
-                <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              )}
-            </motion.button>
-
-            {/* Video player */}
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="relative w-[95vw] max-w-7xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div
-                className="relative w-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/5"
-                style={{ paddingBottom: "56.25%" }}
-              >
-                <video
-                  ref={modalVideoRef}
-                  src={SHOWREEL_VIDEO_URL}
-                  poster={SHOWREEL_POSTER}
-                  autoPlay
-                  muted={isMuted}
-                  controls
-                  playsInline
-                  className="absolute inset-0 w-full h-full object-cover bg-black"
-                />
-                {/* 
-                  For YouTube/Vimeo embeds, replace <video> with:
-                  <iframe
-                    src={SHOWREEL_EMBED_URL}
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                    className="absolute inset-0 w-full h-full border-0"
-                  />
-                */}
-              </div>
-
-              {/* Title below video */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="flex flex-col sm:flex-row sm:items-center justify-between mt-3 sm:mt-4 px-1 gap-2"
-              >
-                <div>
-                  <h3 className="text-white text-base sm:text-lg font-semibold">
-                    FurqanCuts — Director&apos;s Showreel 2024
-                  </h3>
-                  <p className="text-white/40 text-xs sm:text-sm mt-0.5">
-                    A compilation of selected works in filmmaking, color grading
-                    &amp; motion design
-                  </p>
-                </div>
-                <div className="hidden sm:flex items-center gap-3 text-xs text-white/30 font-mono shrink-0">
-                  <span>4K UHD</span>
-                  <span className="w-px h-3 bg-white/10" />
-                  <span>24fps</span>
-                  <span className="w-px h-3 bg-white/10" />
-                  <span>DCI-P3</span>
-                </div>
-              </motion.div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {player}
     </>
   );
 }
