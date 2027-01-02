@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Play } from "lucide-react";
 import ProjectPreview from "./ProjectPreview";
 
-const categories = ["All", "SaaS Animation", "Motion Graphics", "Storytelling"] as const;
+const categories = ["All", "SaaS Animation", "Motion Graphics"] as const;
 
 export interface FeaturedProject {
   id: string;
@@ -14,16 +14,16 @@ export interface FeaturedProject {
   landscape?: boolean;
 }
 
-type Cut = FeaturedProject & { note: string };
+type Cut = FeaturedProject & { note: string; widePreview?: boolean };
 
 const feature: Cut = {
-  id: "S1unxRx2jJc", title: "Plugins & presets", category: "Motion Graphics",
-  note: "Talking-head edit with timed captions and icon callouts.",
+  id: "fWGZmXFbLf0", title: "A productivity app in motion", category: "SaaS Animation", landscape: true,
+  note: "I broke the interface into individual panels to show how the pieces work together.",
 };
 
 const projects: Cut[] = [
   {
-    id: "CjR-jAxopf8", title: "Dopamine explained", category: "Storytelling",
+    id: "CjR-jAxopf8", title: "Dopamine explained", category: "Motion Graphics",
     note: "I cut between the speaker, B-roll and a chart to explain the numbers.",
   },
   {
@@ -35,8 +35,8 @@ const projects: Cut[] = [
     note: "I moved from a wide view of the workspace into the search field to guide the eye through the demo.",
   },
   {
-    id: "fWGZmXFbLf0", title: "A productivity app in motion", category: "SaaS Animation", landscape: true,
-    note: "I broke the interface into individual panels to show how the pieces work together.",
+    id: "S1unxRx2jJc", title: "Plugins & presets", category: "Motion Graphics", widePreview: true,
+    note: "Talking-head edit with timed captions and icon callouts.",
   },
   {
     id: "IXfRxPlkehU", title: "Fashion in blue", category: "Motion Graphics",
@@ -49,11 +49,12 @@ const projects: Cut[] = [
 ];
 
 function Sample({ cut, lead = false, all = false }: { cut: Cut; lead?: boolean; all?: boolean }) {
-  const shape = lead ? "aspect-[8/5]" : cut.landscape ? "aspect-video" : "aspect-[9/16]";
+  const wide = cut.landscape || (all && cut.widePreview);
+  const shape = wide ? "aspect-video" : "aspect-[9/16]";
   return (
-    <article className={cut.landscape && all ? "col-span-2 md:col-span-3" : "min-w-0"}>
-      <div className={`group relative overflow-hidden rounded-xl border border-white/10 bg-black ${shape}`}>
-        <ProjectPreview project={cut} />
+    <article className={wide && all ? "col-span-2 md:col-span-3" : "min-w-0"}>
+      <div className={`group relative overflow-hidden rounded-xl border border-white/10 bg-black ${shape} ${cut.widePreview ? "[&_video]:object-cover" : ""}`}>
+        <ProjectPreview project={cut} fullPreview={lead} />
         <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 grid size-9 place-items-center rounded-full bg-accent text-black transition group-hover:scale-110">
           <Play size={15} fill="currentColor" />
         </span>
@@ -74,10 +75,11 @@ export function FeaturedVideo() {
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState("All");
 
+  // Show the hero only once on the landing page, and include it in its category.
   const filteredProjects =
     activeCategory === "All"
       ? projects
-      : projects.filter((p) => p.category === activeCategory);
+      : [...projects, feature].filter((p) => p.category === activeCategory);
 
   return (
     <section id="work" className="py-28 lg:py-36 relative">
@@ -105,7 +107,7 @@ export default function Portfolio() {
               </h2>
             </div>
             <p className="text-muted max-w-sm text-sm leading-relaxed">
-              Explore my work in SaaS animation, motion graphics, and storytelling.
+              Explore my work in SaaS animation and motion graphics.
             </p>
           </div>
         </motion.div>
@@ -152,7 +154,7 @@ export default function Portfolio() {
                 ? "grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-5 md:gap-x-5"
                 : activeCategory === "SaaS Animation"
                   ? "grid grid-cols-1 gap-5 md:grid-cols-2"
-                  : "grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4"
+                  : "grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5"
             }
           >
             {filteredProjects.map((project) => (
