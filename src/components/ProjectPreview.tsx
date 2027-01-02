@@ -4,30 +4,42 @@ import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { FeaturedProject } from "./Portfolio";
 
-export default function ProjectPreview({ project }: { project: FeaturedProject }) {
+export default function ProjectPreview({ project, fullPreview = false }: { project: FeaturedProject; fullPreview?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const preview = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
   return (
     <>
+      {fullPreview && !playing && (
+        <iframe
+          title={`${project.title} preview`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 size-full"
+          src={`https://www.youtube.com/embed/${project.id}?autoplay=1&mute=1&loop=1&playlist=${project.id}&playsinline=1&controls=0&rel=0`}
+          allow="autoplay; encrypted-media"
+        />
+      )}
       <button
         type="button"
         aria-label={`Play ${project.title}`}
         aria-haspopup="dialog"
-        className="absolute inset-0 overflow-hidden bg-black"
+        className="absolute inset-0 overflow-hidden"
         onClick={() => {
           preview.current?.pause();
           dialog.current?.showModal();
           setPlaying(true);
         }}
       >
-        <video
-          ref={preview}
-          src={`/videos/${project.id}.mp4`}
-          muted autoPlay loop playsInline
-          className="absolute inset-0 size-full object-contain motion-safe:transition-transform duration-500 motion-safe:group-hover:scale-105"
-        />
+        {!fullPreview && (
+          <video
+            ref={preview}
+            src={`/videos/${project.id}.mp4`}
+            muted autoPlay loop playsInline
+            className="absolute inset-0 size-full object-contain motion-safe:transition-transform duration-500 motion-safe:group-hover:scale-105"
+          />
+        )}
       </button>
       <dialog
         ref={dialog}
