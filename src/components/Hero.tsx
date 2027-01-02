@@ -5,7 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import MagneticButton from "./MagneticButton";
 import MarqueeText from "./MarqueeText";
-import ShowreelPlayer from "./ShowreelPlayer";
+import { FeaturedVideo } from "./Portfolio";
 
 const roles = [
   "Video Editor",
@@ -163,7 +163,7 @@ export default function Hero() {
 
           {/* Right column — showreel (shifted right & elevated above text for 3D overlap) */}
           <div className="relative z-20 w-full lg:w-[49%] xl:w-[50%] shrink-0 lg:translate-x-3 xl:translate-x-6">
-            <ShowreelPlayer />
+            <FeaturedVideo />
           </div>
         </div>
 
