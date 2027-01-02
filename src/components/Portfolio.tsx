@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import ProjectCard from "./ProjectCard";
+import { ArrowUpRight, Play } from "lucide-react";
+import ProjectPreview from "./ProjectPreview";
 
 const categories = ["All", "SaaS Animation", "Motion Graphics", "Storytelling"] as const;
 
@@ -13,15 +14,62 @@ export interface FeaturedProject {
   landscape?: boolean;
 }
 
-const projects: FeaturedProject[] = [
-  { id: "S1unxRx2jJc", category: "Motion Graphics", title: "Motion Graphics 01" },
-  { id: "d5nhR5kO7VQ", category: "Motion Graphics", title: "Motion Graphics 02" },
-  { id: "IXfRxPlkehU", category: "Motion Graphics", title: "Motion Graphics 03" },
-  { id: "eGFSOkq3hII", landscape: true, category: "SaaS Animation", title: "SaaS Animation 01" },
-  { id: "onfSg87omME", category: "Motion Graphics", title: "Motion Graphics 04" },
-  { id: "fWGZmXFbLf0", landscape: true, category: "SaaS Animation", title: "SaaS Animation 02" },
-  { id: "CjR-jAxopf8", category: "Motion Graphics", title: "Motion Graphics 05" },
+type Cut = FeaturedProject & { note: string };
+
+const feature: Cut = {
+  id: "S1unxRx2jJc", title: "Plugins & presets", category: "Motion Graphics",
+  note: "Talking-head edit with timed captions and icon callouts.",
+};
+
+const projects: Cut[] = [
+  {
+    id: "CjR-jAxopf8", title: "Dopamine explained", category: "Storytelling",
+    note: "I cut between the speaker, B-roll and a chart to explain the numbers.",
+  },
+  {
+    id: "d5nhR5kO7VQ", title: "Words in motion", category: "Motion Graphics",
+    note: "I used moving type, cutouts and a palette shift to mark a change of idea.",
+  },
+  {
+    id: "eGFSOkq3hII", title: "From prompt to product", category: "SaaS Animation", landscape: true,
+    note: "I moved from a wide view of the workspace into the search field to guide the eye through the demo.",
+  },
+  {
+    id: "fWGZmXFbLf0", title: "A productivity app in motion", category: "SaaS Animation", landscape: true,
+    note: "I broke the interface into individual panels to show how the pieces work together.",
+  },
+  {
+    id: "IXfRxPlkehU", title: "Fashion in blue", category: "Motion Graphics",
+    note: "I framed the subject with animated shapes and photo cutouts.",
+  },
+  {
+    id: "onfSg87omME", title: "The creator scroll", category: "Motion Graphics",
+    note: "I mixed textured titles, live footage and social icons in a vertical edit.",
+  },
 ];
+
+function Sample({ cut, lead = false, all = false }: { cut: Cut; lead?: boolean; all?: boolean }) {
+  const shape = lead ? "aspect-[8/5]" : cut.landscape ? "aspect-video" : "aspect-[9/16]";
+  return (
+    <article className={cut.landscape && all ? "col-span-2 md:col-span-3" : "min-w-0"}>
+      <div className={`group relative overflow-hidden rounded-xl border border-white/10 bg-black ${shape}`}>
+        <ProjectPreview project={cut} />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 grid size-9 place-items-center rounded-full bg-accent text-black transition group-hover:scale-110">
+          <Play size={15} fill="currentColor" />
+        </span>
+      </div>
+      <a className="mt-4 flex items-center justify-between gap-1 font-semibold tracking-tight hover:text-accent md:text-lg"
+        href={`https://www.youtube.com/watch?v=${cut.id}`} target="_blank" rel="noopener noreferrer">
+        {cut.title}<ArrowUpRight aria-label="Watch on YouTube" className="shrink-0 text-accent" size={18} />
+      </a>
+      <p className="mt-1 text-sm leading-relaxed text-zinc-400">{cut.note}</p>
+    </article>
+  );
+}
+
+export function FeaturedVideo() {
+  return <Sample cut={feature} lead />;
+}
 
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -73,6 +121,7 @@ export default function Portfolio() {
           {categories.map((category) => (
             <button
               key={category}
+              aria-pressed={activeCategory === category}
               onClick={() => setActiveCategory(category)}
               className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                 activeCategory === category
@@ -98,10 +147,16 @@ export default function Portfolio() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.4 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className={
+              activeCategory === "All"
+                ? "grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-5 md:gap-x-5"
+                : activeCategory === "SaaS Animation"
+                  ? "grid grid-cols-1 gap-5 md:grid-cols-2"
+                  : "grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4"
+            }
           >
-            {filteredProjects.map((project, index) => (
-              <ProjectCard key={project.id} project={project} index={index} />
+            {filteredProjects.map((project) => (
+              <Sample key={project.id} cut={project} all={activeCategory === "All"} />
             ))}
           </motion.div>
         </AnimatePresence>
